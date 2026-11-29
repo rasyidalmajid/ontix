@@ -1,0 +1,312 @@
+:root {
+    --primary: #2563eb;
+    --primary-dark: #1d4ed8;
+    --success: #16a34a;
+    --warning: #eab308;
+    --danger: #dc2626;
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+}
+
+/* Navbar */
+.navbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.logo {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.nav-links {
+    list-style: none;
+    display: flex;
+    gap: 1rem;
+}
+
+.nav-links a {
+    text-decoration: none;
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 0.9rem;
+}
+
+.nav-links a.active, .nav-links a:hover {
+    color: var(--primary);
+}
+
+/* Layout & Cards */
+.container {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 1rem;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+
+.card-body, .section-box {
+    padding: 1.25rem;
+}
+
+/* Search & Event Grid */
+.hero-search {
+    margin-bottom: 1.5rem;
+}
+
+.search-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.event-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+.card-img, .detail-banner {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+}
+
+.badge-date {
+    font-size: 0.8rem;
+    color: var(--primary);
+    font-weight: 600;
+}
+
+.card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border);
+}
+
+/* Forms & Buttons */
+input, select {
+    width: 100%;
+    padding: 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 0.95rem;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 0.35rem;
+}
+
+.btn {
+    display: inline-block;
+    padding: 0.65rem 1.2rem;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    text-align: center;
+    font-size: 0.95rem;
+}
+
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-success { background: var(--success); color: #fff; }
+.btn-disabled { background: var(--border); color: var(--muted); cursor: not-allowed; }
+.btn-block { width: 100%; }
+
+/* Ticket Selection */
+.ticket-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 0.75rem;
+}
+
+.ticket-item input[type="number"] {
+    width: 70px;
+    text-align: center;
+}
+
+.sold-out { opacity: 0.6; background: #f1f5f9; }
+.text-danger { color: var(--danger); font-weight: 600; }
+
+.total-display {
+    display: flex;
+    justify-content: space-between;
+    font-size: 1.15rem;
+    margin-bottom: 1rem;
+}
+
+/* E-Ticket & QR */
+.e-ticket {
+    max-width: 380px;
+    margin: 0 auto 1.5rem;
+    text-align: center;
+}
+
+.e-ticket-header {
+    background: var(--primary);
+    color: #fff;
+    padding: 1.25rem;
+}
+
+.badge-paid {
+    background: var(--success);
+    color: #fff;
+    padding: 0.2rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.qr-code {
+    margin: 1rem auto;
+    display: block;
+}
+
+.dashed {
+    border: none;
+    border-top: 2px dashed var(--border);
+    margin: 1rem 0;
+}
+
+/* Scanner Styles */
+.camera-box {
+    text-align: center;
+    padding: 1rem;
+}
+
+#camera-preview {
+    width: 100%;
+    max-height: 260px;
+    background: #0f172a;
+    border-radius: 8px;
+    margin-bottom: 0.75rem;
+}
+
+.scan-input-group {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.scan-alert {
+    padding: 1.25rem;
+    border-radius: 8px;
+    color: #fff;
+    text-align: center;
+    margin-top: 1rem;
+}
+
+.status-valid { background: var(--success); }
+.status-used { background: var(--warning); color: #000; }
+.status-invalid { background: var(--danger); }
+
+/* Dashboard & Table */
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+}
+
+.stat-card { padding: 1.25rem; }
+.table-responsive { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin-top: 0.75rem; }
+th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+
+/* Modal & Utilities */
+.hidden { display: none !important; }
+.alert-warning { background: #fef08a; color: #854d0e; padding: 0.85rem; border-radius: 6px; margin-bottom: 1rem; text-align: center; }
+
+.modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    z-index: 200;
+}
+
+.modal-content {
+    background: var(--surface);
+    padding: 1.5rem;
+    border-radius: 10px;
+    max-width: 400px;
+    width: 100%;
+    text-align: center;
+}
+
+.qr-placeholder {
+    background: #f1f5f9;
+    padding: 2rem;
+    margin: 1rem 0;
+    border: 1px dashed var(--muted);
+    font-weight: 600;
+}
+
+footer {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+/* Desktop Breakpoint */
+@media (min-width: 768px) {
+    .search-bar { flex-direction: row; }
+    .event-grid { grid-template-columns: repeat(2, 1fr); }
+    .stats-grid { grid-template-columns: repeat(3, 1fr); }
+    .detail-banner { height: 280px; }
+    .inline-form { display: flex; gap: 0.5rem; }
+}
