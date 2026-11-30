@@ -1,20 +1,18 @@
 @extends('layouts.app')
-@section('title', 'Bertugas: ' . $selectedConcert->title . ' - Ontix')
-@section('page-title', 'Bertugas Gate Scanner')
-@section('page-subtitle', $selectedConcert->title . ' • ' . $selectedConcert->venue)
+@section('title', 'Bertugas: ' . $selectedConcert->title . ' - KonserTix')
 
 @section('content')
     <div class="max-w-lg mx-auto space-y-4">
         <!-- Header Info Konser & Tombol Kembali -->
         <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm flex items-center justify-between gap-3">
             <div>
-                <a href="{{ route('admin.scanner') }}" class="text-xs font-semibold text-blue-600 hover:underline">
+                <a href="{{ route('scanner.index') }}" class="text-xs font-semibold text-blue-600 hover:underline">
                     &larr; Ganti Konser / Kembali
                 </a>
                 <h1 class="text-base font-extrabold text-slate-900 mt-0.5">{{ $selectedConcert->title }}</h1>
-                <p class="text-xs text-slate-500">{{ \Carbon\Carbon::parse($selectedConcert->event_date)->translatedFormat('d M Y • H:i') }} WIB</p>
+                <p class="text-xs text-slate-500">{{ \Carbon\Carbon::parse($selectedConcert->event_date)->translatedFormat('d M Y • H:i') }} WIB • {{ $selectedConcert->venue }}</p>
             </div>
-            <div class="text-right">
+            <div class="text-right shrink-0">
                 <span class="block text-[11px] text-slate-400">Hadir</span>
                 <span class="inline-block bg-blue-50 text-blue-700 text-xs font-extrabold px-3 py-1.5 rounded-lg">
                     <span id="checked-in-counter">{{ $checkedInCount }}</span> / {{ $totalTickets }}
@@ -26,10 +24,9 @@
         <div class="relative bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
             <div id="reader" class="w-full rounded-lg overflow-hidden bg-slate-900"></div>
 
-            <!-- Overlay saat Scanner dijeda setelah berhasil scan -->
             <div id="pause-overlay" class="hidden absolute inset-4 bg-slate-900/85 backdrop-blur-xs rounded-lg flex flex-col items-center justify-center text-white p-4 text-center">
                 <p class="text-sm font-bold">Pemindaian Dijeda Sementara</p>
-                <p id="cooldown-text" class="text-xs text-slate-300 mt-1">Siap memindai lagi dalam 3 detik...</p>
+                <p id="cooldown-text" class="text-xs text-slate-300 mt-1">Otomatis siap kembali dalam 3 detik...</p>
                 <button type="button" onclick="resumeScanner()"
                         class="mt-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition">
                     Scan Tiket Berikutnya Sekarang
@@ -114,11 +111,10 @@
         const code = (codeOverride || document.getElementById('qr-input').value).trim();
         if (!code) return;
 
-        // Langsung kunci kamera sebelum request dikirim agar tidak terjadi double-request
         pauseScanner(3);
 
         try {
-            const response = await fetch("{{ route('admin.scanner.verify') }}", {
+            const response = await fetch("{{ route('scanner.verify') }}", {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

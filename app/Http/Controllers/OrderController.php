@@ -53,11 +53,11 @@ class OrderController extends Controller
     {
         $request->validate([
             'concert_id' => 'required|exists:concerts,id',
-            'customer_name' => 'required|string|max:100',
-            'customer_email' => 'required|email|max:150',
+            'customer_name' => 'required|string|min:3|max:100',
+            'customer_email' => 'required|email:rfc|max:150',
             'items' => 'required|array|min:1',
             'items.*.ticket_tier_id' => 'required|exists:ticket_tiers,id',
-            'items.*.attendee_name' => 'required|string|max:100',
+            'items.*.attendee_name' => 'required|string|min:3|max:100',
         ]);
 
         $totalAmount = 0;
@@ -70,10 +70,10 @@ class OrderController extends Controller
 
         $order = Order::create([
             'invoice_number' => $invoiceNumber,
-            'user_id' => Auth::id(),
+            'user_id' => null, // Guest checkout tanpa akun pembeli
             'concert_id' => $request->concert_id,
-            'customer_name' => $request->customer_name,
-            'customer_email' => $request->customer_email,
+            'customer_name' => trim($request->customer_name),
+            'customer_email' => strtolower(trim($request->customer_email)),
             'total_amount' => $totalAmount,
             'payment_status' => 'PENDING',
         ]);
@@ -180,14 +180,14 @@ class OrderController extends Controller
             : redirect()->route('orders.payment', $order->invoice_number);
     }
 
-    public function myTickets()
-    {
-        $orders = Order::with('concert')
-            ->where('user_id', Auth::id())
-            ->orWhere('customer_email', Auth::user()->email)
-            ->latest()
-            ->get();
+    // public function myTickets()
+    // {
+    //     $orders = Order::with('concert')
+    //         ->where('user_id', Auth::id())
+    //         ->orWhere('customer_email', Auth::user()->email)
+    //         ->latest()
+    //         ->get();
 
-        return view('tickets.index', compact('orders'));
-    }
+    //     return view('tickets.index', compact('orders'));
+    // }
 }

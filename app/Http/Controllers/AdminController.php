@@ -102,21 +102,21 @@ class AdminController extends Controller
         return redirect()->route('admin.events')->with('success', 'Konser berhasil dipublikasikan!');
     }
 
-    public function assignScanner(Request $request, int $id)
-    {
-        $request->validate(['email' => 'required|email']);
+    // public function assignScanner(Request $request, int $id)
+    // {
+    //     $request->validate(['email' => 'required|email']);
 
-        $concert = Concert::where('user_id', Auth::id())->findOrFail($id);
-        $scannerUser = User::where('email', trim($request->email))->first();
+    //     $concert = Concert::where('user_id', Auth::id())->findOrFail($id);
+    //     $scannerUser = User::where('email', trim($request->email))->first();
 
-        if (!$scannerUser) {
-            return back()->with('error', 'Email user tidak ditemukan. Pastikan petugas sudah mendaftar akun.');
-        }
+    //     if (!$scannerUser) {
+    //         return back()->with('error', 'Email user tidak ditemukan. Pastikan petugas sudah mendaftar akun.');
+    //     }
 
-        $concert->scanners()->syncWithoutDetaching([$scannerUser->id]);
+    //     $concert->scanners()->syncWithoutDetaching([$scannerUser->id]);
 
-        return back()->with('success', "{$scannerUser->name} berhasil ditunjuk sebagai petugas Scanner.");
-    }
+    //     return back()->with('success', "{$scannerUser->name} berhasil ditunjuk sebagai petugas Scanner.");
+    // }
 
     public function removeScanner(int $id, int $userId)
     {
@@ -141,5 +141,61 @@ class AdminController extends Controller
             ->get();
 
         return view('admin.orders', compact('orders'));
+    }
+
+    public function scanners()
+    {
+        $myConcerts = Concert::with('scanners')
+            ->where('user_id', Auth::id())
+            ->latest()
+            ->get();
+
+        // Daftar semua user dengan role scanner agar bisa ditugaskan
+        $scannerUsers = User::where('role', 'scanner')->latest()->get();
+
+        return view('admin.scanner', compact('myConcerts', 'scannerUsers'));
+    }
+
+    public function storeScannerAccount(Request $request)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:100',
+            'email' => 'required|email|unique:users,email',
+            'password' => 'required|min:6',
+            'concert_id' => 'nullable|exists:concerts,id',
+        ]);
+
+        $scanner = User::create([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'password' => $data['password'],
+            'role' => 'scanner',
+        ]);
+
+        // Jika organizer langsung memilih konser saat membuat akun scanner
+        if (!empty($data['concert_id'])) {
+            $concert = Concert::where('user_id', Auth::id())->find($data['concert_id']);
+            $concert?->scanners()->syncWithoutDetaching([$scanner->id]);
+        }
+
+        return back()->with('success', "Akun Scanner ({$scanner->email}) berhasil dibuat dan siap digunakan login!");
+    }
+
+    public function assignScanner(Request $request, int $id)
+    {
+        $request->validate(['email' => 'required|email']);
+
+        $concert = Concert::where('user_id', Auth::id())->findOrFail($id);
+        $scannerUser = User::where('email', trim($request->email))
+            ->where('role', 'scanner')
+            ->first();
+
+        if (!$scannerUser) {
+            return back()->with('error', 'Akun dengan role Scanner tidak ditemukan. Buat akun scanner terlebih dahulu di tab Kelola Scanner.');
+        }
+
+        $concert->scanners()->syncWithoutDetaching([$scannerUser->id]);
+
+        return back()->with('success', "{$scannerUser->name} berhasil ditugaskan ke konser {$concert->title}.");
     }
 }

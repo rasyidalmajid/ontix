@@ -11,18 +11,35 @@ class ScannerController extends Controller
 {
     private function getAccessibleConcerts()
     {
-        $user = Auth::user();$ownedIds = Concert::where('user_id', $user->id)->pluck('id');
-        $assignedIds = is_callable([$user, 'assignedConcerts'])
-            ? call_user_func([$user, 'assignedConcerts'])->pluck('concerts.id')
-            : collect();
-        $allIds = $ownedIds->merge($assignedIds)->unique();
+        // $user = Auth::user();
+        // $ownedIds = Concert::where('user_id', $user->id)->pluck('id');
+        // $assignedIds = is_callable([$user, 'assignedConcerts'])
+        //     ? call_user_func([$user, 'assignedConcerts'])->pluck('concerts.id')
+        //     : collect();
+        // $allIds = $ownedIds->merge($assignedIds)->unique();
 
-        return Concert::whereIn('id', $allIds)
+        // return Concert::whereIn('id', $allIds)
+        //     ->orderBy('event_date', 'asc')
+        //     ->get()
+        //     ->map(function ($concert) {
+        //         $concert->total_tickets = Ticket::whereHas('order', fn($q) => $q->where('concert_id',$concert->id))->count();
+        //         $concert->checked_in_count = Ticket::whereHas('order', fn($q) => $q->where('concert_id',$concert->id))
+        //             ->where('is_checked_in', true)
+        //             ->count();
+        //         return $concert;
+        //     });
+
+        $user = Auth::user();
+        $assignedConcerts = is_callable([$user, 'assignedConcerts'])
+            ? call_user_func([$user, 'assignedConcerts'])
+            : collect();
+
+        return $assignedConcerts
             ->orderBy('event_date', 'asc')
             ->get()
             ->map(function ($concert) {
-                $concert->total_tickets = Ticket::whereHas('order', fn($q) => $q->where('concert_id',$concert->id))->count();
-                $concert->checked_in_count = Ticket::whereHas('order', fn($q) => $q->where('concert_id',$concert->id))
+                $concert->total_tickets = Ticket::whereHas('order', fn($q) => $q->where('concert_id', $concert->id))->count();
+                $concert->checked_in_count = Ticket::whereHas('order', fn($q) => $q->where('concert_id', $concert->id))
                     ->where('is_checked_in', true)
                     ->count();
                 return $concert;
@@ -33,7 +50,7 @@ class ScannerController extends Controller
     public function index()
     {
         $concerts =$this->getAccessibleConcerts();
-        return view('admin.scanner', compact('concerts'));
+        return view('scanner.index', compact('concerts'));
     }
 
     // Halaman 2: Ruang Kerja Pemindaian Aktif saat Tombol "Bertugas" Diklik
@@ -42,14 +59,14 @@ class ScannerController extends Controller
         $concerts = $this->getAccessibleConcerts();$selectedConcert = $concerts->firstWhere('id',$concertId);
 
         if (!$selectedConcert) {
-            return redirect()->route('admin.scanner')
+            return redirect()->route('scanner.index')
                 ->with('error', 'Anda tidak memiliki akses bertugas pada konser tersebut.');
         }
 
         $totalTickets =$selectedConcert->total_tickets;
         $checkedInCount =$selectedConcert->checked_in_count;
 
-        return view('admin.scanner-duty', compact('selectedConcert', 'totalTickets', 'checkedInCount'));
+        return view('scanner.duty', compact('selectedConcert', 'totalTickets', 'checkedInCount'));
     }
 
     public function verify(Request $request)
