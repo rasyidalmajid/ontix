@@ -17,9 +17,9 @@
            class="{{ request()->routeIs('admin.orders') ? 'bg-blue-600 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }} text-xs font-semibold px-3.5 py-2 rounded-lg transition">
             Data Transaksi
         </a>
-        <a href="{{ route('admin.scanner') }}"
-           class="{{ request()->routeIs('admin.scanner') ? 'bg-blue-600 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }} text-xs font-semibold px-3.5 py-2 rounded-lg transition">
-            Gate Scanner
+        <a href="{{ route('admin.scanners') }}"
+           class="{{ request()->routeIs('admin.scanners') ? 'bg-blue-600 text-white' : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50' }} text-xs font-semibold px-3.5 py-2 rounded-lg transition">
+            Kelola Petugas Scanner
         </a>
     </div>
 </div>

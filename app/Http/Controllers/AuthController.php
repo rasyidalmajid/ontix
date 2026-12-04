@@ -8,49 +8,76 @@ use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
-    public function showLogin()
+    // --- ORGANIZER REGISTER & LOGIN ---
+    public function showOrganizerRegister()
     {
-        return view('auth.login');
+        return view('auth.organizer-register');
     }
 
-    public function login(Request $request)
-    {
-        $credentials = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
-        ]);
-
-        if (Auth::attempt($credentials)) {
-            $request->session()->regenerate();
-            return redirect()->intended(route('home'));
-        }
-
-        return back()->with('error', 'Email atau kata sandi salah.')->onlyInput('email');
-    }
-
-    public function showRegister()
-    {
-        return view('auth.register');
-    }
-
-    public function register(Request $request)
+    public function registerOrganizer(Request $request)
     {
         $data = $request->validate([
             'name' => 'required|string|max:100',
+            'organization_name' => 'required|string|max:150',
+            'permit_number' => 'required|string|max:100',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|min:6|confirmed',
         ]);
 
         $user = User::create([
             'name' => $data['name'],
+            'organization_name' => $data['organization_name'],
+            'permit_number' => strtoupper(trim($data['permit_number'])),
             'email' => $data['email'],
             'password' => $data['password'],
-            'role' => 'customer',
+            'role' => 'admin',
         ]);
 
         Auth::login($user);
 
-        return redirect()->route('home')->with('success', 'Akun berhasil dibuat!');
+        return redirect()->route('admin.events')
+            ->with('success', 'Akun Organizer berhasil dibuat! Silakan buat konser pertamamu.');
+    }
+
+    public function showOrganizerLogin()
+    {
+        return view('auth.organizer-login');
+    }
+
+    public function loginOrganizer(Request $request)
+    {
+        $credentials = $request->validate([
+            'email' => 'required|email',
+            'password' => 'required',
+        ]);
+
+        if (Auth::attempt(array_merge($credentials, ['role' => 'admin']))) {
+            $request->session()->regenerate();
+            return redirect()->route('admin.dashboard');
+        }
+
+        return back()->with('error', 'Email/kata sandi salah, atau akun ini bukan akun Organizer.')->onlyInput('email');
+    }
+
+    // --- SCANNER LOGIN ---
+    public function showScannerLogin()
+    {
+        return view('auth.scanner-login');
+    }
+
+    public function loginScanner(Request $request)
+    {
+        $credentials = $request->validate([
+            'email' => 'required|email',
+            'password' => 'required',
+        ]);
+
+        if (Auth::attempt(array_merge($credentials, ['role' => 'scanner']))) {
+            $request->session()->regenerate();
+            return redirect()->route('scanner.index');
+        }
+
+        return back()->with('error', 'Email/kata sandi salah, atau akun ini tidak terdaftar sebagai Petugas Scanner.')->onlyInput('email');
     }
 
     public function logout(Request $request)

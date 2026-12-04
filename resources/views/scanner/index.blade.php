@@ -1,130 +1,69 @@
 @extends('layouts.app')
-@section('title', 'Gate QR Scanner - Ontix')
-@section('page-title', 'Gate QR Scanner')
-@section('page-subtitle', 'Pilih konser yang kamu jaga lalu pindai QR Code tiket pengunjung.')
+@section('title', 'Tugas Gate Scanner - KonserTix')
 
 @section('content')
-    @include('admin._nav')
+    <div class="mb-6">
+        <span class="inline-block bg-slate-200 text-slate-700 text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-md mb-1.5">
+            Portal Petugas Gate
+        </span>
+        <h1 class="text-2xl font-extrabold text-slate-900">Tugas Gate Scanner</h1>
+        <p class="text-xs text-slate-500 mt-0.5">Pilih jadwal konser di bawah ini untuk mulai bertugas memindai QR Code tiket pengunjung.</p>
+    </div>
 
     @if($concerts->isEmpty())
         <div class="bg-white border border-slate-200 rounded-xl p-8 text-center shadow-sm">
-            <h2 class="text-base font-bold text-slate-900">Belum Ada Tugas Gate Scanner</h2>
+            <h2 class="text-base font-bold text-slate-900">Belum Ada Tugas Konser</h2>
             <p class="text-xs text-slate-500 mt-1 max-w-md mx-auto">
-                Kamu belum memiliki konser sendiri dan belum ditunjuk oleh penyelenggara lain sebagai petugas scanner.
+                Akun petugas Anda belum ditugaskan ke konser mana pun. Hubungi Organizer acara untuk menugaskan email Anda ke jadwal konser.
             </p>
-            <a href="{{ route('admin.events') }}" class="inline-block mt-4 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold px-4 py-2.5 rounded-lg">
-                + Buat Konser Pertamamu
-            </a>
         </div>
     @else
-        <div class="max-w-lg mx-auto space-y-4">
-            <!-- Dropdown Pilih Konser yang Dijaga -->
-            <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-                <form action="{{ route('admin.scanner') }}" method="GET" class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="flex-1">
-                        <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Konser Aktif yang Dijaga:</label>
-                        <select name="concert_id" onchange="this.form.submit()"
-                                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-900 bg-slate-50">
-                            @foreach($concerts as $c)
-                                <option value="{{ $c->id }}" {{ $selectedConcert?->id === $c->id ? 'selected' : '' }}>
-                                    {{ $c->title }} ({{ $c->user_id === auth()->id() ? 'Milik Sendiri' : 'Ditugaskan' }})
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="sm:text-right">
-                        <span class="block text-[11px] text-slate-400">Kehadiran Gate</span>
-                        <span class="inline-block bg-blue-50 text-blue-700 text-xs font-extrabold px-3 py-1.5 rounded-lg mt-0.5">
-                            {{ $checkedInCount }} / {{ $totalTickets }} Masuk
+        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            @foreach($concerts as $c)
+                @php
+                    $percent =$c->total_tickets > 0 ? round(($c->checked_in_count / $c->total_tickets) * 100) : 0;
+                @endphp
+                <article class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+                    <div class="relative aspect-[16/9] bg-slate-800">
+                        <img src="{{ $c->banner_url ?? 'https://placehold.co/600x340/1e293b/ffffff?text=' . urlencode($c->title) }}"
+                             alt="{{ $c->title }}" class="w-full h-full object-cover">
+                        <span class="absolute top-3 left-3 bg-slate-900/85 text-white text-[11px] font-bold px-2.5 py-1 rounded-md">
+                            Petugas Gate
                         </span>
                     </div>
-                </form>
-            </div>
 
-            <!-- Kamera Scanner -->
-            <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-                <div id="reader" class="w-full rounded-lg overflow-hidden bg-slate-900"></div>
-            </div>
+                    <div class="p-4 flex-1 flex flex-col justify-between">
+                        <div>
+                            <p class="text-xs font-semibold text-blue-600">
+                                {{ \Carbon\Carbon::parse($c->event_date)->translatedFormat('d M Y • H:i') }} WIB • {{ $c->city }}
+                            </p>
+                            <h2 class="text-base font-bold text-slate-900 mt-1 leading-snug">{{ $c->title }}</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">{{ $c->venue }}</p>
 
-            <!-- Input Kode Manual -->
-            <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-                <h2 class="text-sm font-bold text-slate-900">Input Kode Tiket Manual</h2>
-                <div class="mt-2.5 flex gap-2">
-                    <input type="text" id="qr-input" placeholder="Masukkan UUID tiket..."
-                           class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-blue-600 focus:outline-none">
-                    <button type="button" onclick="verifyTicket()"
-                            class="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-4 py-2 rounded-lg text-sm transition">
-                        Validasi
-                    </button>
-                </div>
-            </div>
+                            <!-- Progress Check-In -->
+                            <div class="mt-4">
+                                <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
+                                    <span>Penonton Masuk</span>
+                                    <span>{{ $c->checked_in_count }} / {{ $c->total_tickets }} ({{$percent }}%)</span>
+                                </div>
+                                <div class="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                                    <div class="bg-green-600 h-2 rounded-full transition-all" style="width: {{ $percent }}%"></div>
+                                </div>
+                            </div>
+                        </div>
 
-            <!-- Kotak Hasil Scan -->
-            <div id="scan-result" class="hidden rounded-xl p-5 text-center shadow-sm transition">
-                <h2 id="scan-status-title" class="text-lg font-extrabold">STATUS</h2>
-                <p id="scan-status-desc" class="text-sm mt-1">Keterangan detail tiket.</p>
-            </div>
-        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100">
+                            <a href="{{ route('scanner.duty', $c->id) }}"
+                               class="w-full inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2.5 px-4 rounded-lg transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z"/>
+                                </svg>
+                                Bertugas Scan Tiket
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            @endforeach
+        </section>
     @endif
 @endsection
-
-@if($concerts->isNotEmpty())
-@push('scripts')
-<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
-<script>
-    const activeConcertId = {{ $selectedConcert->id }};
-
-    function showResult(status, title, message) {
-        const box = document.getElementById('scan-result');
-        box.className = 'rounded-xl p-5 text-center shadow-sm ';
-        if (status === 'VALID') {
-            box.className += 'bg-green-600 text-white';
-        } else if (status === 'ALREADY_USED') {
-            box.className += 'bg-yellow-400 text-slate-950';
-        } else {
-            box.className += 'bg-red-600 text-white';
-        }
-
-        document.getElementById('scan-status-title').textContent = title;
-        document.getElementById('scan-status-desc').textContent = message;
-        box.classList.remove('hidden');
-    }
-
-    async function verifyTicket(codeOverride = null) {
-        const code = (codeOverride || document.getElementById('qr-input').value).trim();
-        if (!code) return;
-
-        try {
-            const response = await fetch("{{ route('admin.scanner.verify') }}", {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                    'Accept': 'application/json'
-                },
-                body: JSON.stringify({
-                    concert_id: activeConcertId,
-                    ticket_code: code
-                })
-            });
-            const data = await response.json();
-            showResult(data.status, data.title, data.message);
-        } catch (err) {
-            showResult('INVALID', 'ERROR KONEKSI', 'Gagal menghubungi server validasi.');
-        }
-    }
-
-    const html5QrCode = new Html5Qrcode("reader");
-    html5QrCode.start(
-        { facingMode: "environment" },
-        { fps: 10, qrbox: { width: 220, height: 220 } },
-        (decodedText) => {
-            document.getElementById('qr-input').value = decodedText;
-            verifyTicket(decodedText);
-        }
-    ).catch(() => {
-        document.getElementById('reader').innerHTML = '<p class="text-xs text-slate-400 p-6 text-center">Kamera tidak terdeteksi. Gunakan kolom input manual di bawah.</p>';
-    });
-</script>
-@endpush
-@endif

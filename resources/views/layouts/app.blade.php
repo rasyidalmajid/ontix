@@ -26,42 +26,56 @@
                 On<span class="text-slate-900">Tix</span>
             </a>
 
-            <ul class="flex flex-wrap items-center gap-4 sm:gap-6 text-sm font-medium">
-                <li>
-                    <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'text-blue-600 font-semibold' : 'text-slate-600 hover:text-blue-600' }}">
-                        Katalog
-                    </a>
-                </li>
-                <li>
-                    <a href="{{ route('orders.track') }}" class="{{ request()->routeIs('orders.track') ? 'text-blue-600 font-semibold' : 'text-slate-600 hover:text-blue-600' }}">
-                        Cek Pesanan
-                    </a>
-                </li>
+            <ul class="flex flex-wrap items-center gap-4 sm:gap-5 text-sm font-medium">
+                @guest
+                    <li>
+                        <a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'text-blue-600 font-semibold' : 'text-slate-600 hover:text-blue-600' }}">
+                            Katalog Konser
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{{ route('orders.track') }}" class="{{ request()->routeIs('orders.track') ? 'text-blue-600 font-semibold' : 'text-slate-600 hover:text-blue-600' }}">
+                            Cek Pesanan
+                        </a>
+                    </li>
+                    <li class="flex items-center gap-2 pl-2 border-l border-slate-200">
+                        <a href="{{ route('scanner.login') }}"
+                           class="border border-slate-300 hover:bg-slate-100 text-slate-700 px-3 py-1.5 rounded-lg text-xs font-bold transition">
+                            Login Scanner
+                        </a>
+                        <a href="{{ route('organizer.login') }}"
+                           class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition">
+                            Login Organizer
+                        </a>
+                    </li>
+                @endguest
 
                 @auth
-                    <li>
-                        <a href="{{ route('tickets.index') }}" class="{{ request()->routeIs('tickets.*') ? 'text-blue-600 font-semibold' : 'text-slate-600 hover:text-blue-600' }}">
-                            Tiket Saya
-                        </a>
-                    </li>
-                    <li>
-                        <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.*') ? 'text-blue-600 font-semibold' : 'text-slate-600 hover:text-blue-600' }}">
-                            Organizer
-                        </a>
-                    </li>
+                    @if(auth()->user()->role === 'admin')
+                        <li>
+                            <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.*') ? 'text-blue-600 font-semibold' : 'text-slate-600 hover:text-blue-600' }}">
+                                Dashboard Organizer
+                            </a>
+                        </li>
+                    @elseif(auth()->user()->role === 'scanner')
+                        <li>
+                            <a href="{{ route('scanner.index') }}" class="{{ request()->routeIs('scanner.*') ? 'text-blue-600 font-semibold' : 'text-slate-600 hover:text-blue-600' }}">
+                                Tugas Gate Scanner
+                            </a>
+                        </li>
+                    @endif
 
                     <li class="flex items-center gap-3 pl-3 border-l border-slate-200">
-                        <span class="text-xs text-slate-600 hidden sm:inline font-medium">{{ auth()->user()->name }}</span>
+                        <span class="text-xs text-slate-600 hidden sm:inline font-medium">
+                            {{ auth()->user()->name }}
+                            <span class="ml-1 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">
+                                {{ auth()->user()->role === 'admin' ? 'Organizer' : 'Scanner' }}
+                            </span>
+                        </span>
                         <form action="{{ route('logout') }}" method="POST" class="inline">
                             @csrf
                             <button type="submit" class="text-red-600 hover:text-red-700 text-xs font-bold">Keluar</button>
                         </form>
-                    </li>
-                @else
-                    <li>
-                        <a href="{{ route('login') }}" class="bg-blue-600 hover:bg-blue-700 text-white px-3.5 py-1.5 rounded-lg text-xs font-bold transition">
-                            Masuk
-                        </a>
                     </li>
                 @endauth
             </ul>
