@@ -15,7 +15,7 @@
             </div>
             <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Email Pemesan</label>
-                <input type="email" name="customer_email" required placeholder="Contoh: user@konser.test"
+                <input type="email" name="customer_email" required placeholder="Masukkan email yang digunakan saat membeli tiket"
                        class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-600 focus:outline-none">
             </div>
             <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 rounded-lg text-sm transition">

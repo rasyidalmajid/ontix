@@ -9,15 +9,17 @@
     <title>@yield('title', 'OnTix - Platform Tiket Konser')</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.cdnfonts.com/css/helvetica-neue-55" rel="stylesheet">
 
     <style>
         @media print {
             .no-print { display: none !important; }
             body { background: #ffffff !important; }
         }
+        @import url('https://fonts.cdnfonts.com/css/helvetica-neue-55');
 
         @theme {
-            --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+            --font-sans: 'Helvetica Neue', sans-serif;
         }
     </style>
 </head>

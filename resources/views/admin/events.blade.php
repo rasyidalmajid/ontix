@@ -14,22 +14,22 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Judul Konser</label>
-                    <input type="text" name="title" required placeholder="Contoh: Salatiga Indie Fest 2026"
+                    <input type="text" name="title" required placeholder="Masukkan judul konser"
                            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Artis Utama (Headliner)</label>
-                    <input type="text" name="headliner" required placeholder="Contoh: Hindia & Feast"
+                    <input type="text" name="headliner" required placeholder="Masukkan artis utama"
                            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Lokasi Venue</label>
-                    <input type="text" name="venue" required placeholder="Contoh: Lapangan Pancasila"
+                    <input type="text" name="venue" required placeholder="Masukkan lokasi venue"
                            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Kota</label>
-                    <input type="text" name="city" required placeholder="Contoh: Salatiga"
+                    <input type="text" name="city" required placeholder="Masukkan nama kota"
                            class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
                 </div>
                 <div>

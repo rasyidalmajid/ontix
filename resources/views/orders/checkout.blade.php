@@ -21,7 +21,7 @@
                 <div>
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Alamat Email (Untuk E-Ticket & Cek Pesanan)</label>
                     <input type="email" name="customer_email" value="{{ old('customer_email', auth()->user()->email ?? '') }}" required
-                           placeholder="nama@email.com"
+                           placeholder="Masukkan alamat email aktif"
                            class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-blue-600 focus:outline-none">
                 </div>
             </div>
