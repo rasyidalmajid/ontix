@@ -140,12 +140,9 @@
                                 </div>
                                 <form action="{{ route('admin.events.scanners.add', $c->id) }}" method="POST" class="flex gap-1.5">
                                     @csrf
-                                    <select name="email" required class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white">
-                                        <option value="">Pilih akun scanner...</option>
-                                        @foreach($scannerUsers as $su)
-                                            <option value="{{ $su->email }}">{{ $su->name }} ({{ $su->email }})</option>
-                                        @endforeach
-                                    </select>
+                                    <input type="email" name="scanner_email" required placeholder="Email Scanner"
+                                           class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm focus:border-blue-600 focus:outline-none">
+                                    <input type="hidden" name="concert_id" value="{{ $c->id }}">
                                     <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">
                                         Tugaskan
                                     </button>

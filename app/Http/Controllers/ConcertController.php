@@ -14,12 +14,13 @@ class ConcertController extends Controller
             ->orderBy('event_date', 'asc');
 
         if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', "%{$search}%")
-                  ->orWhere('headliner', 'like', "%{$search}%");
-            });
-        }
+        $search = trim($request->input('search'));
+
+        $query->where(function ($q) use ($search) {
+            $q->where('title', 'ILIKE', '%' . $search . '%')
+              ->orWhere('headliner', 'ILIKE', '%' . $search . '%');
+        });
+    }
 
         if ($request->filled('city')) {
             $query->where('city', $request->city);

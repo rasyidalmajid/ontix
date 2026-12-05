@@ -25,7 +25,7 @@
                         <div class="flex items-center gap-3">
                             <input type="radio" name="payment_method" value="QRIS Dummy" checked class="text-blue-600">
                             <div>
-                                <p class="text-sm font-bold text-slate-900">QRIS (Simulasi Instan)</p>
+                                <p class="text-sm font-bold text-slate-900">QRIS</p>
                                 <p class="text-xs text-slate-500">Otomatis terverifikasi saat tombol konfirmasi diklik</p>
                             </div>
                         </div>
@@ -36,7 +36,7 @@
                         <div class="flex items-center gap-3">
                             <input type="radio" name="payment_method" value="Transfer BCA Dummy" class="text-blue-600">
                             <div>
-                                <p class="text-sm font-bold text-slate-900">Virtual Account BCA (Dummy)</p>
+                                <p class="text-sm font-bold text-slate-900">Virtual Account BCA</p>
                                 <p class="text-xs text-slate-500">No. VA Simulasi: 880108123456789</p>
                             </div>
                         </div>
