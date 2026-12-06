@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => RoleMiddleware::class,
             'buyer.only' => GuestBuyerOnly::class,
+            'concert.owner' => \App\Http\Middleware\EnsureConcertOwner::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

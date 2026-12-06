@@ -5,7 +5,11 @@
 
 @section('content')
     @include('admin._nav')
-
+    @error('password')
+        <div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-xs font-semibold">
+            {{ $message }}
+        </div>
+    @enderror
     <!-- Form Tambah Konser Baru -->
     <section class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm mb-6">
         <h2 class="text-base font-bold text-slate-900 mb-4">Buat Konser Baru</h2>
@@ -79,7 +83,6 @@
                     <th class="py-3 px-3">Konser & Headliner</th>
                     <th class="py-3 px-3">Jadwal & Kota</th>
                     <th class="py-3 px-3">Sisa Stok</th>
-                    <th class="py-3 px-3">Petugas Scanner</th>
                     <th class="py-3 px-3">Aksi</th>
                 </tr>
             </thead>
@@ -96,6 +99,19 @@
                         <td class="py-3 px-3 text-xs font-semibold">
                             {{ $c->ticketTiers->sum('available_stock') }} / {{ $c->ticketTiers->sum('quota') }}
                         </td>
+                        <td class="py-3 px-3">
+                            <div class="flex items-center gap-3">
+                                <a href="{{ route('admin.events.edit', $c->id) }}"
+                                class="text-xs text-blue-600 hover:underline font-semibold">
+                                    Edit
+                                </a>
+                                <button type="button"
+                                        onclick="openDeleteModal('{{ route('admin.events.destroy', $c->id) }}', '{{ addslashes($c->title) }}')"
+                                        class="text-xs text-red-600 hover:underline font-semibold">
+                                    Hapus
+                                </button>
+                            </div>
+                        </td>
                     </tr>
                 @empty
                     <tr>
@@ -103,6 +119,73 @@
                     </tr>
                 @endforelse
             </tbody>
+
+            <!-- Modal Verifikasi Password Hapus Konser -->
+            <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+                <div class="bg-white border border-slate-200 rounded-xl max-w-md w-full p-6 shadow-lg">
+                    <div class="flex items-start justify-between gap-3">
+                        <div>
+                            <span class="inline-block bg-red-50 text-red-700 text-[11px] font-bold px-2.5 py-0.5 rounded-md mb-1">
+                                KONFIRMASI PENGHAPUSAN
+                            </span>
+                            <h3 class="text-lg font-extrabold text-slate-900">Hapus Konser?</h3>
+                        </div>
+                        <button type="button" onclick="closeDeleteModal()" class="text-slate-400 hover:text-slate-600 text-xl font-bold leading-none">
+                            &times;
+                        </button>
+                    </div>
+
+                    <p class="text-xs text-slate-600 mt-2 leading-relaxed">
+                        Anda akan menghapus konser <strong id="delete-concert-title" class="text-slate-900"></strong> beserta seluruh kategori tiket dan riwayat transaksinya. Masukkan password akun Organizer Anda untuk melanjutkan:
+                    </p>
+
+                    <form id="delete-concert-form" method="POST" class="mt-4 space-y-4">
+                        @csrf
+                        @method('DELETE')
+
+                        <div>
+                            <label for="confirm-delete-password" class="block text-xs font-semibold text-slate-700 mb-1">
+                                Password Organizer
+                            </label>
+                            <input type="password" id="confirm-delete-password" name="password" required
+                                placeholder="Masukkan password akun Anda..."
+                                class="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm focus:border-red-600 focus:outline-none">
+                        </div>
+
+                        <div class="flex items-center justify-end gap-2 pt-2">
+                            <button type="button" onclick="closeDeleteModal()"
+                                    class="px-4 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-50 text-xs font-semibold">
+                                Batal
+                            </button>
+                            <button type="submit"
+                                    class="bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition">
+                                Verifikasi & Hapus Permanen
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            @push('scripts')
+            <script>
+                function openDeleteModal(actionUrl, concertTitle) {
+                    const modal = document.getElementById('delete-modal');
+                    const form = document.getElementById('delete-concert-form');
+                    const titleEl = document.getElementById('delete-concert-title');
+                    const passInput = document.getElementById('confirm-delete-password');
+
+                    form.action = actionUrl;
+                    titleEl.textContent = `"${concertTitle}"`;
+                    passInput.value = '';
+                    modal.classList.remove('hidden');
+                    setTimeout(() => passInput.focus(), 50);
+                }
+
+                function closeDeleteModal() {
+                    document.getElementById('delete-modal').classList.add('hidden');
+                }
+            </script>
+            @endpush
         </table>
     </section>
 @endsection

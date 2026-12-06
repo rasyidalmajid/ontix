@@ -126,10 +126,21 @@ class AdminController extends Controller
         return back()->with('success', 'Petugas scanner dihapus dari konser ini.');
     }
 
-    public function destroyEvent(int $id)
+    public function destroyEvent(Request $request, int $id)
     {
-        Concert::where('user_id', Auth::id())->findOrFail($id)->delete();
-        return redirect()->route('admin.events')->with('success', 'Konser berhasil dihapus.');
+        $request->validate([
+            'password' => ['required', 'current_password'],
+        ], [
+            'password.required' => 'Password wajib diisi untuk menghapus konser.',
+            'password.current_password' => 'Password salah! Penghapusan konser dibatalkan.',
+        ]);
+
+        $concert = Concert::where('user_id', Auth::id())->findOrFail($id);
+        $title = $concert->title;
+        $concert->delete();
+
+        return redirect()->route('admin.events')
+            ->with('success', "Konser \"{$title}\" berhasil dihapus.");
     }
 
     public function orders()
@@ -197,5 +208,84 @@ class AdminController extends Controller
         $concert->scanners()->syncWithoutDetaching([$scannerUser->id]);
 
         return back()->with('success', "{$scannerUser->name} berhasil ditugaskan ke konser {$concert->title}.");
+    }
+
+    public function editEvent(int $id)
+    {
+        $concert = Concert::with('ticketTiers')
+            ->where('user_id', Auth::id())
+            ->findOrFail($id);
+
+        return view('admin.edit-event', compact('concert'));
+    }
+
+    public function updateEvent(Request $request, int $id)
+    {
+        $concert = Concert::with('ticketTiers')
+            ->where('user_id', Auth::id())
+            ->findOrFail($id);
+
+        $request->validate([
+            'title' => 'required|string|max:150',
+            'headliner' => 'required|string|max:120',
+            'venue' => 'required|string|max:150',
+            'city' => 'required|string|max:80',
+            'event_date' => 'required|date',
+            'status' => 'required|in:published,draft',
+            'description' => 'required|string',
+            'tiers' => 'required|array|min:1',
+            'tiers.*.name' => 'required|string|max:80',
+            'tiers.*.price' => 'required|numeric|min:0',
+            'tiers.*.quota' => 'required|integer|min:1',
+        ]);
+
+        DB::transaction(function () use ($request, $concert) {
+            // Update slug hanya jika judul konser berubah
+            $slug = $concert->title !== $request->title
+                ? Str::slug($request->title) . '-' . strtolower(Str::random(4))
+                : $concert->slug;
+
+            $concert->update([
+                'title' => $request->title,
+                'slug' => $slug,
+                'headliner' => $request->headliner,
+                'description' => $request->description,
+                'venue' => $request->venue,
+                'city' => $request->city,
+                'event_date' => $request->event_date,
+                'banner_url' => $request->banner_url,
+                'status' => $request->status,
+            ]);
+
+            // Update kategori tiket yang sudah ada & tambah kategori baru jika ada
+            foreach ($request->tiers as $tierData) {
+                if (!empty($tierData['id'])) {
+                    $tier = TicketTier::where('concert_id', $concert->id)->find($tierData['id']);
+                    if ($tier) {
+                        $soldCount = max(0, $tier->quota - $tier->available_stock);
+                        $newQuota = max($soldCount, (int) $tierData['quota']);
+                        $newAvailable = max(0, $newQuota - $soldCount);
+
+                        $tier->update([
+                            'name' => $tierData['name'],
+                            'price' => $tierData['price'],
+                            'quota' => $newQuota,
+                            'available_stock' => $newAvailable,
+                        ]);
+                    }
+                } else {
+                    TicketTier::create([
+                        'concert_id' => $concert->id,
+                        'name' => $tierData['name'],
+                        'price' => $tierData['price'],
+                        'quota' => $tierData['quota'],
+                        'available_stock' => $tierData['quota'],
+                    ]);
+                }
+            }
+        });
+
+        return redirect()->route('admin.events')
+            ->with('success', 'Perubahan konser dan kategori tiket berhasil disimpan!');
     }
 }

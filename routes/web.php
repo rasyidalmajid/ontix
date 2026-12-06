@@ -38,11 +38,13 @@ Route::middleware('guest')->group(function () {
 Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
 
 // 3. AREA KHUSUS ORGANIZER (role:admin)
-Route::prefix('organizer')->name('admin.')->middleware(['auth', 'role:admin'])->group(function () {
+Route::prefix('organizer')->name('admin.')->middleware(['auth', 'role:admin', 'concert.owner'])->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
     Route::get('/events', [AdminController::class, 'events'])->name('events');
     Route::post('/events', [AdminController::class, 'storeEvent'])->name('events.store');
     Route::delete('/events/{id}', [AdminController::class, 'destroyEvent'])->name('events.destroy');
+    Route::get('/events/{id}/edit', [AdminController::class, 'editEvent'])->name('events.edit');
+    Route::put('/events/{id}', [AdminController::class, 'updateEvent'])->name('events.update');
 
     // Kelola & Buat Akun Petugas Scanner + Tugaskan ke Konser
     Route::get('/scanners', [AdminController::class, 'scanners'])->name('scanners');
