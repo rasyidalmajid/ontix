@@ -4,7 +4,6 @@
 @section('content')
     <div class="max-w-md mx-auto bg-white border border-slate-200 rounded-xl p-6 shadow-sm mt-4">
         <div class="text-center mb-6">
-            <span class="inline-block bg-blue-50 text-blue-700 text-[11px] font-bold px-2.5 py-1 rounded-full mb-2">PORTAL PENYELENGGARA</span>
             <h1 class="text-xl font-extrabold text-slate-900">Masuk Dashboard Organizer</h1>
             <p class="text-xs text-slate-500 mt-1">Kelola jadwal konser, penjualan tiket, dan akun petugas scanner.</p>
         </div>
