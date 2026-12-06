@@ -96,35 +96,6 @@
                         <td class="py-3 px-3 text-xs font-semibold">
                             {{ $c->ticketTiers->sum('available_stock') }} / {{ $c->ticketTiers->sum('quota') }}
                         </td>
-                        <td class="py-3 px-3">
-                            <div class="flex flex-wrap gap-1 mb-2">
-                                @forelse($c->scanners as $sc)
-                                    <span class="inline-flex items-center gap-1 bg-blue-50 text-blue-700 text-[11px] font-semibold px-2 py-0.5 rounded">
-                                        {{ $sc->name }}
-                                        <form action="{{ route('admin.events.scanners.remove', [$c->id, $sc->id]) }}" method="POST" class="inline">
-                                            @csrf @method('DELETE')
-                                            <button type="submit" class="text-red-500 hover:text-red-700 font-bold ml-1">&times;</button>
-                                        </form>
-                                    </span>
-                                @empty
-                                    <span class="text-[11px] text-slate-400">Hanya kamu (Owner)</span>
-                                @endforelse
-                            </div>
-                            <form action="{{ route('admin.events.scanners.add', $c->id) }}" method="POST" class="flex gap-1">
-                                @csrf
-                                <input type="email" name="email" required placeholder="Email petugas..."
-                                       class="w-36 rounded border border-slate-300 px-2 py-1 text-xs">
-                                <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-semibold px-2.5 py-1 rounded">
-                                    + Tugas
-                                </button>
-                            </form>
-                        </td>
-                        <td class="py-3 px-3">
-                            <form action="{{ route('admin.events.destroy', $c->id) }}" method="POST" onsubmit="return confirm('Hapus konser ini?')">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="text-xs text-red-600 hover:underline font-semibold">Hapus</button>
-                            </form>
-                        </td>
                     </tr>
                 @empty
                     <tr>
