@@ -61,7 +61,7 @@ class AdminController extends Controller
     public function storeEvent(Request $request)
     {
         $request->validate([
-            'title' => 'required|string|max:150',
+            'title' => 'required|string|unique:concerts,title|max:150',
             'headliner' => 'required|string|max:120',
             'venue' => 'required|string|max:150',
             'city' => 'required|string|max:80',
@@ -226,7 +226,7 @@ class AdminController extends Controller
             ->findOrFail($id);
 
         $request->validate([
-            'title' => 'required|string|max:150',
+            'title' => 'required|string|unique:concerts,title|max:150',
             'headliner' => 'required|string|max:120',
             'venue' => 'required|string|max:150',
             'city' => 'required|string|max:80',
