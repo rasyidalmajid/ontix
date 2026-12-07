@@ -5,11 +5,15 @@
 
 @section('content')
     @include('admin._nav')
-    @error('password')
+    @if ($errors->any())
         <div class="mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg text-xs font-semibold">
-            {{ $message }}
+            <ul class="list-disc list-inside space-y-1">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
         </div>
-    @enderror
+    @endif
     <!-- Form Tambah Konser Baru -->
     <section class="bg-white border border-slate-200 rounded-xl p-6 shadow-sm mb-6">
         <h2 class="text-base font-bold text-slate-900 mb-4">Buat Konser Baru</h2>
